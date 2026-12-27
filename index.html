@@ -64,6 +64,7 @@ body.out>header,body.out>main{display:none}#exit{background:none;border:0;text-d
 .sub label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.sub input{flex:none;width:22px;height:22px;accent-color:var(--c)}
 .sub .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .n{grid-column:1/-1;margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sub .pn{list-style:none;margin:0 0 8px;padding:0}.sub .pn li{border-top:1px solid var(--line);padding:8px 0}.sub .pn p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.sub .pn small{font-size:14px;color:var(--soft)}.sub .pn button{background:none;border:0;padding:6px;min-height:36px;text-decoration:underline;color:var(--red)}.sub h4{margin:14px 0 4px;font-weight:500}.sub label.pl{display:block;margin-top:12px;font-weight:500}.sub .pnt{display:block;width:100%;margin-top:4px;padding:8px 12px;font-size:16px;font-weight:400;border:1px solid var(--off);border-radius:10px;background:var(--tile);height:auto}
 .sub .wm{margin:0 0 6px;font-weight:500}.sub .wi{margin:0;padding-inline-start:22px}.sub .wi li{margin-block:4px}.sub .wr{margin:8px 0 0;font-size:14px;color:var(--soft)}.s em.fl{color:var(--red);font-weight:700}
 .c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.c5{--c:var(--c5)}
 .v{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:15px}
@@ -74,7 +75,7 @@ body.out>header,body.out>main{display:none}#exit{background:none;border:0;text-d
 @media (prefers-reduced-motion:reduce){.g.late{background:light-dark(#ffcfca,#6b231d)}}
 .v .btn{min-height:44px}.v .btn[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:light-dark(#fff,#10201e)}
 .v label{display:flex;align-items:center;gap:6px;color:var(--soft)}.v label input{min-height:44px;font-size:16px;padding:4px 8px;border:1px solid var(--off);border-radius:10px;background:var(--tile);color:var(--ink)}
-.rk .t,.rk #srt,.rk #add,.rk #csv,.rk #params,.rk [data-a=cfg],.rk .ww,.rk .c3.s,.rk .c4.s{display:none}.rk .st{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rk .t,.rk #srt,.rk #add,.rk #csv,.rk #params,.rk [data-a=cfg],.rk .ww{display:none}
 .pick{display:grid;gap:12px;max-width:420px}.pick button{min-height:64px;font-size:20px}
 @media(max-width:900px){.g{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(290px,2.4fr) auto;gap:6px 10px}.g h2,.g .l{font-size:16px}.g .k,.g .t{font-size:14px}.g .e{padding-inline:9px;font-size:14px}.s{font-size:13px}}
 @media(max-width:580px){.g{grid-template-columns:minmax(0,1fr) auto;padding-block:16px}.who,.st{grid-column:1/-1}.g .e{grid-column:2;grid-row:1}}
@@ -122,10 +123,11 @@ const load=async()=>{const w=writes;let j;try{j=await call('load')}catch(e){if(e
  if(w===writes&&!open){data=j;emit()}else if(!data)return load()};
 // Writes go one at a time and in order.
 let q=Promise.resolve();
-const write=(op,x,then)=>{writes++;open++;const p=q.then(async()=>{let n=0;for(;;)try{return await call(op,x)}catch(e){if(e.code==='auth')APP.exit();if(op==='add'||n++>1||(e.code&&e.code!=='busy'&&e.code!=='server'))throw e;await new Promise(r=>setTimeout(r,1500*n))}});
+const write=(op,x,then)=>{writes++;open++;const p=q.then(async()=>{let n=0;for(;;)try{return await call(op,x)}catch(e){if(e.code==='auth')APP.exit();if(op==='add'||op==='note'||n++>1||(e.code&&e.code!=='busy'&&e.code!=='server'))throw e;await new Promise(r=>setTimeout(r,1500*n))}});
  q=p.catch(()=>{});return p.then(r=>{then?.(r);return r}).finally(()=>{open--;writes++})};
 const at=(n,id)=>(data[n]||(data[n]=[])).find(x=>x.id===id),merge=(n,id,p)=>{const o=at(n,id);if(o)o.d={...o.d,...p};else data[n].push({id,d:p})};
-const db={doc:()=>({onSnapshot:f=>{subs.push(['cfg',f]);if(data)f({exists:true,metadata:{fromCache:false},data:()=>data.cfg})},set:c=>write('cfg',{cfg:c},()=>{data.cfg=c;emit()})}),
+const pnSet=(id,L)=>{merge('priv',id,{pn:L});emit()};
+const db={note:(id,text)=>write('note',{id,text},r=>pnSet(id,r.pn)),unnote:(id,k)=>write('unnote',{id,k},r=>pnSet(id,r.pn)),doc:()=>({onSnapshot:f=>{subs.push(['cfg',f]);if(data)f({exists:true,metadata:{fromCache:false},data:()=>data.cfg})},set:c=>write('cfg',{cfg:c},()=>{data.cfg=c;emit()})}),
  collection:c=>{const n=c==='private'?'priv':'ganim';return{onSnapshot:f=>{subs.push([n,f]);if(data)setTimeout(()=>f(snap(data[n]||[])))},
   doc:id=>({update:p=>write('save',{id,patch:p},()=>merge(n,id,p)),
    set:p=>id?write('save',{id,patch:p},()=>merge(n,id,p)):write('add',{data:p}).then(load),
@@ -152,20 +154,19 @@ const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9
 const START='2026-12-27',LATE=21,AREA={orit:'o',maayan:'m'},NAME={o:'אורית',m:'מעיין'};
 const iso=(t=new Date())=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const isD=x=>/^\d{4}-\d\d-\d\d$/.test(x||''),ago=x=>Math.round((Date.parse(iso())-Date.parse(x))/864e5),agoT=n=>n<=0?'היום':n===1?'אתמול':n===2?'לפני יומיים':`לפני ${n} ימים`;
-const vAge=d=>Math.max(0,ago(isD(d.visit)?d.visit:START)),vLate=d=>vAge(d)>=LATE,wLate=d=>!view&&isD(d.wa?.last)&&ago(d.wa.last)>=LATE;
+const vAge=d=>Math.max(0,ago(isD(d.visit)?d.visit:START)),vLate=d=>vAge(d)>=LATE,wLate=d=>isD(d.wa?.last)&&ago(d.wa.last)>=LATE;
 const score=d=>{const n=Math.round(Number(d.wa?.score));return n>=1&&n<=5?n:0};
 let view='',owner=false;
 const inV=d=>!view||d.area===view,all=()=>[...docs.keys()].filter(id=>inV(get(id)));
-// What only the owner may read lives in its own collection, locked to the owner by the database rules.
-const PRIV=['s3','s4','in3','in4','wa'],priv=new Map;let pcol=null;
+// Attendance, the parents group score and the parents notes come in their own collection; a coordinator gets only her area.
+const PRIV=['s3','s4','in3','in4','wa','pn'],priv=new Map;let pcol=null,ndb=null;
 const docs=new Map,pend={},fly={},rows=new Map;let col=null,ready=false,miss=0,ids=[],edit=null,armed=false,dl=null;
-const pub=d=>{const x={...d};PRIV.forEach(k=>delete x[k]);return x},get=id=>({...pub(docs.get(id)),...priv.get(id),...fly[id],...pend[id]}),subs=n=>cfg['p'+n]||[],
+const pub=d=>{const x={...d};PRIV.forEach(k=>delete x[k]);return x},get=id=>({...pub(docs.get(id)),...priv.get(id),...fly[id],...pend[id]}),subs=n=>n===4?[]:cfg['p'+n]||[],
 // Inner ticks live in in1/in2. A star that was switched on before it had an inner list counts as fully ticked.
 tick=(d,n,x)=>d['in'+n]?!!d['in'+n][x.id]:!!d['s'+n],part=(d,n)=>subs(n).filter(x=>tick(d,n,x)).length,
-// Once a kindergarten has a WhatsApp score, the parents star fills by that score (out of 5) and is lit from 4 up.
-wa4=(d,n)=>n===4&&score(d)>0,tot=(d,n)=>wa4(d,n)?5:subs(n).length,got=(d,n)=>wa4(d,n)?score(d):part(d,n),
-on=(d,n)=>wa4(d,n)?score(d)>=4:subs(n).length?got(d,n)===tot(d,n):!!d['s'+n],// Attendance and parents belong to the owner's view only.
-sees=n=>!view||(n!==3&&n!==4),cnt=d=>P.filter((_,i)=>sees(i+1)&&on(d,i+1)).length,any=d=>P.some((_,i)=>sees(i+1)&&(on(d,i+1)||part(d,i+1)));
+// The parents star follows the weekly WhatsApp score alone (out of 5, lit from 4 up). Nobody ticks it; people add written notes.
+wa4=(d,n)=>n===4,tot=(d,n)=>wa4(d,n)?5:subs(n).length,got=(d,n)=>wa4(d,n)?score(d):part(d,n),
+on=(d,n)=>wa4(d,n)?score(d)>=4:subs(n).length?got(d,n)===tot(d,n):!!d['s'+n],cnt=d=>P.filter((_,i)=>on(d,i+1)).length,any=d=>[1,2,3,5].some(n=>on(d,n)||part(d,n));
 let cfgDoc=null,cfg={},shown=null,cfgN=0;
 const fixWA=o=>{const w=o&&o.wa;if(!w||Array.isArray(w.imp)||typeof w.why!=='string')return o;const L=w.why.split('\n').map(x=>x.trim()).filter(Boolean),r=L[0]||'';return{...o,wa:{...w,why:r.replace(/^⚑\s*/,''),flag:/^⚑/.test(r),imp:L.slice(1)}}};
 const say=(t,err)=>{$('say').textContent=t;$('say').className=err?'err':''};
@@ -181,6 +182,8 @@ function row(id){let e=rows.get(id);if(e)return e;e=document.createElement('arti
   else if(b.dataset.a==='all')setTicks(id,shown[1],()=>part(get(id),shown[1])<subs(shown[1]).length);
   else if(b.dataset.a==='cfg')openCfg(shown[1]);
   else if(b.dataset.a==='visit'){const d=get(id),t=iso();save(id,d.visit===t?{visit:d.pvisit||null,visitBy:d.pvisitBy||''}:{visit:t,visitBy:me(),pvisit:d.visit||null,pvisitBy:d.visitBy||''})}
+  else if(b.dataset.a==='pn'){const T=e.querySelector('.pnt'),t=T.value.trim();if(!t)return T.focus();b.disabled=true;ndb.note(id,t).then(()=>{T.value='';paint(id)}).catch(()=>say('ההערה לא נשמרה. כדאי לנסות שוב.',1)).finally(()=>b.disabled=false)}
+  else if(b.dataset.a==='pnx'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחיצה נוספת מוחקת';return}b.disabled=true;ndb.unnote(id,b.dataset.k).then(()=>paint(id)).catch(()=>{b.disabled=false;say('ההערה לא נמחקה. כדאי לנסות שוב.',1)})}
   else if(b.dataset.a==='x'){shown=null;paint(id)}else open(id)};
  e.onchange=v=>{if('d' in v.target.dataset){const t=v.target.value;if(isD(t)&&t<=iso()&&t>'2026-08-31')save(id,{visit:t,visitBy:me(),pvisit:get(id).visit||null,pvisitBy:get(id).visitBy||''});return}const x=v.target.dataset.x;if(x)setTicks(id,shown[1],(s,d)=>s.id===x?v.target.checked:tick(d,shown[1],s))};
  rows.set(id,e);return e}
@@ -188,11 +191,15 @@ const me=()=>owner?'שרון':NAME[view]||'';
 function setTicks(id,n,f){const d=get(id),m={};subs(n).forEach(s=>m[s.id]=!!f(s,d));save(id,{['in'+n]:m,['s'+n]:Object.values(m).every(Boolean)})}
 function panel(id,e,d){const b=e.querySelector('.sub'),n=shown&&shown[0]===id?shown[1]:0;
  // Parents star with a WhatsApp score: shows the impressions from the parents group, read only.
- if(n===4&&wa4(d,4)){const w=d.wa,k='w'+JSON.stringify(w);b.hidden=false;if(b.dataset.k!==k){b.dataset.k=k;b.className='sub c4';b.innerHTML='<h3></h3><p class="wm"></p><ul class="wi"></ul><p class="wr"></p><div class="a"><button class="btn" data-a="x">סגירה</button></div>';
+ if(n===4){const w=d.wa||{},sc=score(d);b.hidden=false;if(!b.querySelector('.pnt')){b.dataset.k='4';b.className='sub c4';b.innerHTML='<h3></h3><p class="wm"></p><ul class="wi"></ul><p class="wr"></p><h4>הערות בכתב</h4><ul class="pn"></ul><label class="pl">הערה חדשה<textarea class="pnt" rows="2" maxlength="500"></textarea></label><div class="a"><button class="btn main" data-a="pn">הוספת הערה</button><button class="btn" data-a="x">סגירה</button></div>'}
   b.querySelector('h3').textContent=P[3][0];
-  b.querySelector('.wm').textContent=`ציון ${score(d)} מתוך 5`+(isD(w.last)?` · הודעה אחרונה ${agoT(ago(w.last))}`:'')+(isD(w.upd)?` · נבדק ${agoT(ago(w.upd))}`:'')+(w.flag?' · ⚑ דורש תשומת לב':'');
-  const imp=Array.isArray(w.imp)&&w.imp.length?w.imp:(w.why?[w.why]:[]);b.querySelector('.wi').replaceChildren(...imp.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
-  b.querySelector('.wr').textContent=score(d)>=4?'הכוכב דולק: ציון 4 ומעלה.':'הכוכב לא דולק: הוא נדלק מציון 4. המילוי מראה את הציון.'}return}
+  b.querySelector('.wm').textContent=sc?`ציון ${sc} מתוך 5`+(isD(w.last)?` · הודעה אחרונה ${agoT(ago(w.last))}`:'')+(isD(w.upd)?` · נבדק ${agoT(ago(w.upd))}`:'')+(w.flag?' · ⚑ דורש תשומת לב':''):'עוד אין ציון לקבוצה הזאת';
+  const imp=sc?Array.isArray(w.imp)&&w.imp.length?w.imp:(w.why?[w.why]:[]):[];b.querySelector('.wi').replaceChildren(...imp.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+  b.querySelector('.wr').textContent='הציון מגיע רק מהמעקב השבועי בקבוצת הוואטסאפ, ואי אפשר לשנות אותו כאן.'+(sc?sc>=4?' הכוכב דולק מציון 4.':' הכוכב נדלק מציון 4, והמילוי מראה את הציון.':'');
+  const N=Array.isArray(d.pn)?d.pn:[],nk=JSON.stringify(N),ul=b.querySelector('.pn');b.querySelector('h4').hidden=!N.length;
+  if(ul.dataset.k!==nk){ul.dataset.k=nk;ul.replaceChildren(...N.slice().reverse().map(x=>{const li=document.createElement('li'),m=document.createElement('small'),p=document.createElement('p');p.textContent=x.t;m.textContent=`${x.by}, ${String(x.d||'').split('-').reverse().join('.')}`;li.append(p,m);
+   if(owner||x.by===NAME[view]){const y=document.createElement('button');y.dataset.a='pnx';y.dataset.k=x.k;y.textContent='מחיקה';m.append(' ',y)}return li}))}
+  return}
  const L=n?subs(n):[];b.hidden=!L.length;if(!L.length){b.dataset.k='';return}
  const k=n+JSON.stringify(L);
  if(b.dataset.k!==k){b.dataset.k=k;b.className='sub c'+n;b.innerHTML='<h3></h3><div class="o"></div><div class="a"><button class="btn" data-a="all"></button><button class="btn" data-a="cfg">עריכת הרשימה</button><button class="btn" data-a="x">סגירה</button></div>';
@@ -202,9 +209,9 @@ function openCfg(n,t){cfgN=n;$('ct').textContent=P[n-1][0];$('c-list').value=t??
 function paint(id){const d=get(id),e=row(id),q=s=>e.querySelector(s);
  q('h2').textContent=d.name||'';q('.nv').hidden=isD(d.visit);q('.k').textContent=d.kids?d.kids+' ילדים':'';q('.l').textContent=d.lead||'אין מובילה';q('.t').textContent=(d.staff||[]).join(', ');
  q('.n').textContent=d.note||'';q('.n').hidden=!d.note;
- e.querySelectorAll('.s').forEach((b,i)=>{const n=i+1,t=(subs(n).length||wa4(d,n))&&tot(d,n),c=got(d,n);if(n===4)b.title=wa4(d,n)?`ציון קבוצת ההורים: ${score(d)} מתוך 5`+(isD(d.wa?.last)?`, הודעה אחרונה ${agoT(ago(d.wa.last))}`:'')+(d.wa?.why?`. ${d.wa.why}`:''):'';b.setAttribute('aria-pressed',on(d,n));
-  if(t)b.setAttribute('aria-expanded',!!shown&&shown[0]===id&&shown[1]===n);else b.removeAttribute('aria-expanded');
-  b.querySelector('svg+svg').style.clipPath=`inset(${100-(t?c/t:on(d,n)?1:0)*100}% 0 0 0)`;{const fl=n===4&&wa4(d,4)&&!!d.wa.flag,em=b.querySelector('em');em.textContent=t?`${c} מתוך ${t}`+(fl?' ⚑':''):'';em.classList.toggle('fl',fl)}
+ e.querySelectorAll('.s').forEach((b,i)=>{const n=i+1,t=n===4?(score(d)?5:0):subs(n).length&&tot(d,n),c=got(d,n);if(n===4)b.title=score(d)?`ציון קבוצת ההורים: ${score(d)} מתוך 5`+(isD(d.wa?.last)?`, הודעה אחרונה ${agoT(ago(d.wa.last))}`:'')+(d.wa?.why?`. ${d.wa.why}`:''):'';b.setAttribute('aria-pressed',on(d,n));
+  if(t||n===4)b.setAttribute('aria-expanded',!!shown&&shown[0]===id&&shown[1]===n);else b.removeAttribute('aria-expanded');
+  b.querySelector('svg+svg').style.clipPath=`inset(${100-(t?c/t:on(d,n)?1:0)*100}% 0 0 0)`;{const fl=n===4&&!!d.wa?.flag,np=n===4&&Array.isArray(d.pn)?d.pn.length:0,em=b.querySelector('em');em.textContent=(t?`${c} מתוך ${t}`+(fl?' ⚑':''):n===4?'אין ציון':'')+(np?np===1?', הערה':`, ${np} הערות`:'');em.classList.toggle('fl',fl)}
   b.setAttribute('aria-label',P[i][0]+(t?`, ${c} מתוך ${t}`:'')+', '+(d.lead||d.name))});
  const today=d.visit===iso(),vb=q('[data-a=visit]'),di=q('[data-d]'),vv=q('.vv'),ww=q('.ww'),sc=score(d);
  e.classList.toggle('late',vLate(d));vb.setAttribute('aria-pressed',today);vb.textContent=today?'ביקור נרשם להיום. ביטול':'הייתי כאן היום';di.max=iso();if(document.activeElement!==di)di.value=isD(d.visit)?d.visit:'';
@@ -213,7 +220,7 @@ function paint(id){const d=get(id),e=row(id),q=s=>e.querySelector(s);
  q('.e').textContent=owner?'עריכה':'הערה';panel(id,e,d)}
 function totals(){const a=all().map(get),n=a.length,l=a.filter(d=>vLate(d)||wLate(d)).length;
  $('sum').textContent=n?`${a.filter(any).length} מתוך ${n} מובילות כבר סומנו`:'';
- $('late').hidden=!l&&!onlyLate;$('late').setAttribute('aria-pressed',onlyLate);$('late').textContent=onlyLate?'הצגת כל הצהרונים':`${l===1?'צהרון אחד מהבהב':l+' צהרונים מהבהבים'}${view?': שלושה שבועות בלי ביקור':': שלושה שבועות בלי ביקור או בלי הודעה בקבוצה'}. לחיצה מציגה אותם`;
+ $('late').hidden=!l&&!onlyLate;$('late').setAttribute('aria-pressed',onlyLate);$('late').textContent=onlyLate?'הצגת כל הצהרונים':`${l===1?'צהרון אחד מהבהב':l+' צהרונים מהבהבים'}: שלושה שבועות בלי ביקור או בלי הודעה בקבוצה. לחיצה מציגה אותם`;
  const nv=a.filter(d=>!isD(d.visit)).length;$('nov').hidden=!nv&&!onlyNew;$('nov').setAttribute('aria-pressed',onlyNew);$('nov').textContent=onlyNew?'הצגת כל הצהרונים':`${nv===1?'צהרון אחד עוד לא בוקר':nv+' צהרונים עוד לא בוקרו'}. לחיצה מציגה אותם`;
  P.forEach((_,i)=>{const c=a.filter(d=>on(d,i+1)).length,b=$('p'+(i+1));b.querySelector('small').textContent=n?`${c} מתוך ${n}`:'';b.querySelector('u').style.width=(n?c/n*100:0)+'%';b.setAttribute('aria-pressed',miss===i+1)})}
 let onlyLate=false,onlyNew=false;
@@ -232,12 +239,12 @@ $('nov').onclick=()=>{onlyNew=!onlyNew;onlyLate=false;arrange()};
 function arrange(){if(!mode())return;const q=$('q').value.trim(),f=onlyLate?'late':onlyNew?'new':$('flt').value,s=view?'urg':$('srt').value;
  ids=all().filter(id=>{const d=get(id),c=cnt(d);return(!q||[d.name,d.lead,...(d.staff||[])].join(' ').includes(q))&&(!f||(f==='none'?!any(d):f==='all'?c===P.filter((_,i)=>sees(i+1)).length:f==='late'?vLate(d)||wLate(d):f==='new'?!isD(d.visit):!!d.note))&&(!miss||!on(d,miss))});
  const by=(a,b)=>(a.order||0)-(b.order||0);
- ids.sort((x,y)=>{const a=get(x),b=get(y);return s==='urg'?(vLate(b)-vLate(a))||(isD(a.visit)-isD(b.visit))||vAge(b)-vAge(a)||(view?0:(score(a)||9)-(score(b)||9))||cnt(a)-cnt(b)||by(a,b):s==='name'?String(a.name).localeCompare(b.name,'he'):s==='low'?cnt(a)-cnt(b)||by(a,b):s==='high'?cnt(b)-cnt(a)||by(a,b):by(a,b)});
+ ids.sort((x,y)=>{const a=get(x),b=get(y);return s==='urg'?(vLate(b)-vLate(a))||(isD(a.visit)-isD(b.visit))||vAge(b)-vAge(a)||(score(a)||9)-(score(b)||9)||cnt(a)-cnt(b)||by(a,b):s==='name'?String(a.name).localeCompare(b.name,'he'):s==='low'?cnt(a)-cnt(b)||by(a,b):s==='high'?cnt(b)-cnt(a)||by(a,b):by(a,b)});
  ids.forEach(paint);$('list').replaceChildren(...ids.map(row));totals();
  if(!ready)return;
  if(!docs.size)return say('אין עדיין גנים ברשימה. אפשר להוסיף גן בכפתור למעלה.');
  if(miss||f||q){say(`${ids.length} גנים${miss?` בלי הכוכב "${P[miss-1][0]}"`:''} `);const b=document.createElement('button');b.textContent='הצגת כולם';b.onclick=()=>{miss=0;onlyLate=false;onlyNew=false;$('q').value='';$('flt').value='';pref();arrange()};$('say').append(b)}
- else say(view?'אחרי ביקור לוחצים "הייתי כאן היום" ומסמנים כוכבים. הכול נשמר לבד ומגיע לשרון.':'לחיצה על כוכב פותחת רשימה קצרה לסימון. סימון נוכחות נדלק בלחיצה אחת. הכול נשמר לבד.')}
+ else say(view?'אחרי ביקור לוחצים "הייתי כאן היום" ומסמנים כוכבים. ב"הורים" הציון מגיע מהוואטסאפ ואפשר להוסיף הערה. הכול נשמר לבד.':'לחיצה על כוכב פותחת רשימה קצרה לסימון. סימון נוכחות נדלק בלחיצה אחת. ב"הורים" הציון מגיע מהוואטסאפ ואפשר להוסיף הערה. הכול נשמר לבד.')}
 function save(id,patch){if(!col)return say('אי אפשר לשמור כרגע. כדאי לרענן את הדף.',1);
  pend[id]={...pend[id],...patch};paint(id);totals();if(!fly[id])flush(id)}
 async function flush(id){fly[id]=pend[id];delete pend[id];
@@ -264,7 +271,7 @@ $('del').onclick=async()=>{if(!armed){armed=true;$('del').textContent='בטוח?
 $('q').oninput=arrange;$('flt').onchange=$('srt').onchange=()=>{pref();arrange()};
 P.forEach((_,i)=>$('p'+(i+1)).onclick=()=>{miss=miss===i+1?0:i+1;arrange()});
 $('csv').onclick=async()=>{const c=x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
- const t=[['גן','רכזת','ביקור אחרון','ציון קבוצת הורים','הודעה אחרונה בקבוצה','ילדים','מובילה','צוות',...P.map(p=>p[0]),...[1,2,3,4,5].flatMap(n=>subs(n).map(x=>P[n-1][1]+': '+x.t)),'סה"כ כוכבים','הערה'],...[...docs.keys()].map(get).sort((a,b)=>a.order-b.order).map(d=>[d.name,NAME[d.area]||'',d.visit||'',score(d)||'',d.wa?.last||'',d.kids,d.lead,(d.staff||[]).join(', '),...P.map((_,i)=>on(d,i+1)?'★':got(d,i+1)?`${got(d,i+1)} מתוך ${tot(d,i+1)}`:''),...[1,2,3,4,5].flatMap(n=>subs(n).map(x=>tick(d,n,x)?'✓':'')),cnt(d),d.note])];
+ const t=[['גן','רכזת','ביקור אחרון','ציון קבוצת הורים','הודעה אחרונה בקבוצה','ילדים','מובילה','צוות',...P.map(p=>p[0]),...[1,2,3,4,5].flatMap(n=>subs(n).map(x=>P[n-1][1]+': '+x.t)),'סה"כ כוכבים','הערה','הערות על הקשר עם ההורים'],...[...docs.keys()].map(get).sort((a,b)=>a.order-b.order).map(d=>[d.name,NAME[d.area]||'',d.visit||'',score(d)||'',d.wa?.last||'',d.kids,d.lead,(d.staff||[]).join(', '),...P.map((_,i)=>on(d,i+1)?'★':got(d,i+1)?`${got(d,i+1)} מתוך ${tot(d,i+1)}`:''),...[1,2,3,4,5].flatMap(n=>subs(n).map(x=>tick(d,n,x)?'✓':'')),cnt(d),d.note,(d.pn||[]).map(x=>`${x.by} ${x.d}: ${x.t}`).join(' | ')])];
  try{await dl.save({filename:'מיפוי צוותים.csv',data:new Blob(['\ufeff'+t.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'})})}catch{}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('q').value,miss,shown,cd:$('cd').open?[cfgN,$('c-list').value]:null,dlg:$('dlg').open?{id:edit,v:Object.fromEntries(F.map(k=>[k,$('f-'+k).value]))}:null}));
 let back=null;const boot=d=>{if(d?.q)$('q').value=d.q;miss=d?.miss||0;shown=d?.shown||null;if(d?.cd)openCfg(...d.cd);back=d?.dlg||null;totals();start()};
@@ -274,7 +281,7 @@ async function start(){const use=n=>window.claude?.use?window.claude.use(n).catc
  const db=await use('db');if(!db){clearTimeout(slow);return say('לא הצלחתי להתחבר. כדאי לרענן את הדף.',1)}
  const user=await use('user');owner=!!(await user?.isOwner?.().catch(()=>false));
  cfgDoc=db.doc('config/params');cfgDoc.onSnapshot(s=>{if(!s.exists&&s.metadata.fromCache)return;cfg=s.exists?s.data():{};if(ready)arrange()},()=>say('רשימות הפרמטרים לא נטענו. כדאי לרענן את הדף.',1));
- col=db.collection('ganim');let gate=!owner,hold=null;
+ col=db.collection('ganim');let gate=false,hold=null;ndb=db;
  const main=s=>{if(!gate){hold=s;return}if(!s.metadata.fromCache)clearTimeout(slow);
   const sig=()=>[...docs].map(([k,x])=>k+(x.area||'')).join(),first=!ready,old=sig();docs.clear();s.docs.forEach(x=>docs.set(x.id,x.data()));ready=true;
   for(const id of rows.keys())if(!docs.has(id))rows.delete(id);
@@ -282,7 +289,7 @@ async function start(){const use=n=>window.claude?.use?window.claude.use(n).catc
   if(back){const b=back;back=null;if(!b.id||docs.has(b.id))open(b.id,b.v)}
  };
  // The owner's stars wait for the locked collection, so a tap never lands on a half-loaded row.
- if(owner){pcol=db.collection('private');pcol.onSnapshot(s=>{if(s.metadata.fromCache)return;priv.clear();s.docs.forEach(x=>priv.set(x.id,fixWA(x.data())));
+ {pcol=db.collection('private');pcol.onSnapshot(s=>{if(s.metadata.fromCache)return;priv.clear();s.docs.forEach(x=>priv.set(x.id,fixWA(x.data())));
   if(!gate){gate=true;if(hold)main(hold)}else if(ready){ids.forEach(paint);totals()}},()=>{say('הנוכחות וההורים לא נטענו. כדאי לרענן את הדף.',1)})}
  col.onSnapshot(s=>{if(s.metadata.fromCache&&!s.size)return;main(s)},()=>{clearTimeout(slow);col=null;say('החיבור לרשימה נותק. כדאי לרענן את הדף.',1)})}
 self.APP.ready.then(()=>boot());$('exit').onclick=self.APP.exit;
