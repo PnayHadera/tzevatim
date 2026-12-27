@@ -37,11 +37,11 @@ h1{font-size:36px;line-height:1.05;margin:0}
 </style>
 <style>
 #login{max-width:420px;margin:0 auto;padding:40px 16px}#login h1{margin-bottom:20px}#login .r{display:grid;gap:12px}#login .r button{min-height:64px;font-size:20px}#login .r [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#login form{margin-top:22px;display:grid;gap:10px}#login input{min-height:56px;font-size:24px;text-align:center;letter-spacing:.2em;border:1px solid var(--off);border-radius:10px;background:var(--tile);width:100%}#login label{font-weight:500}#login p{margin:0;color:var(--red);min-height:1.5em}
+#login form{margin-top:22px;display:grid;gap:10px}#login input{min-height:56px;font-size:24px;text-align:center;letter-spacing:.2em;border:1px solid var(--off);border-radius:10px;background:var(--tile);width:100%}#login label{font-weight:500}#login p{margin:14px 0 0;color:var(--red);min-height:1.5em}
 body.out>header,body.out>main{display:none}#exit{background:none;border:0;text-decoration:underline;min-height:44px;padding:0 4px}
 </style>
 <section id="login" hidden><h1>מיפוי צוותים</h1><div class="r"><button class="btn" data-r="orit">אורית</button><button class="btn" data-r="maayan">מעיין</button><button class="btn" data-r="sharon">שרון</button></div>
-<form hidden><label for="code">קוד אישי</label><input id="code" inputmode="numeric" autocomplete="off" type="password" required><button class="btn main">כניסה</button><p role="alert"></p></form></section>
+<form hidden><label for="code">קוד</label><input id="code" inputmode="numeric" autocomplete="off" type="password" required><button class="btn main">כניסה</button></form><p id="lerr" role="alert"></p></section>
 <header><div class="in"><div class="top"><h1 id="h">מיפוי צוותים</h1><span id="sum"></span><button id="exit">יציאה</button></div><nav id="tabs" aria-label="תצוגה" hidden><button data-v="">שרון</button><button data-v="orit">אורית</button><button data-v="maayan">מעיין</button></nav><button id="late" hidden></button><div id="params"></div></div></header>
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px}
@@ -101,10 +101,16 @@ dialog h2{margin:0 0 8px;font-size:22px}dialog label{display:block;margin-top:10
 <script>
 // The page talks to a small store; here that store is the Google Sheet behind the Apps Script address in config.js.
 {
-const KEY='mipui',box=document.getElementById('login'),form=box.querySelector('form'),err=box.querySelector('p'),inp=document.getElementById('code');
+const KEY='mipui',box=document.getElementById('login'),form=box.querySelector('form'),err=document.getElementById('lerr'),inp=document.getElementById('code');
 const mem=(v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(KEY));v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch{return null}};
+// The one shared link carries the coordinators' key (#r-…), so they only tap a name. The owner still types a code.
+const kv=v=>{try{if(v)localStorage.setItem(KEY+'k',v);return localStorage.getItem(KEY+'k')}catch{return v||null}};
+const RX=/^#r-(\w{4,20})-(\w{4,20})(?:-(\w{4,20}))?$/,old=(kv()||'').match(RX),lk=location.hash.match(RX);
+// A third part is the owner's own key. Opening the shared link later on his phone does not drop it.
+if(lk)kv(lk[3]||!old?.[3]?lk[0]:lk[0]+'-'+old[3]);
+const kk=(kv()||lk?.[0]||'').match(RX),keys=kk?{orit:kk[1],maayan:kk[2],sharon:kk[3]}:{};
 let me=mem()||null,go,writes=0,open=0,data=null,pick='';
-const APP=self.APP={role:'',ready:new Promise(r=>go=r),exit:()=>{mem(null);location.hash='';location.reload()}};
+const APP=self.APP={role:'',ready:new Promise(r=>go=r),exit:()=>{mem(null);history.replaceState(null,'',location.pathname+(kk?kk[0]:''));location.reload()}};
 const call=async(op,x)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
  try{const r=await fetch(self.API_URL,{method:'POST',credentials:'omit',body:JSON.stringify({op,...me,...x}),signal:c.signal});const j=await r.json();if(j.error){const e=new Error(j.error);e.code=j.error;throw e}return j}finally{clearTimeout(t)}};
 const subs=[],snap=l=>({size:l.length,metadata:{fromCache:false},docs:l.map(x=>({id:x.id,data:()=>x.d}))});
@@ -125,11 +131,12 @@ self.claude={use:async n=>n==='db'?db:n==='user'?{isOwner:async()=>APP.role==='s
 const enter=async()=>{APP.role=me.role;document.body.classList.remove('out');box.hidden=true;go();
  for(;;)try{await load();break}catch{await new Promise(r=>setTimeout(r,4000))}
  const tick=()=>{if(!document.hidden&&!open)load().catch(()=>{})};setInterval(tick,60000);document.addEventListener('visibilitychange',tick)};
-box.querySelector('.r').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.r;box.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));form.hidden=false;err.textContent='';inp.value='';inp.focus()};
-form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;b.textContent='רגע…';err.textContent='';
- try{const role=pick,j=await call('login',{role,code:inp.value.trim()});me={role,token:j.token};mem(me);location.hash='';enter()}
- catch(x){err.textContent=x.code==='code'?'הקוד לא נכון.':x.code==='locked'?'יותר מדי ניסיונות. אפשר לנסות שוב בעוד עשר דקות.':'אין חיבור כרגע. כדאי לנסות שוב.'}
- b.disabled=false;b.textContent='כניסה'};
+box.querySelector('.r').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.r;box.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));err.textContent='';inp.value='';if(keys[pick]){form.hidden=true;signin(keys[pick])}else{form.hidden=false;inp.focus()}};
+const signin=async code=>{const all=[...box.querySelectorAll('button')],b=form.querySelector('button');all.forEach(x=>x.disabled=true);b.textContent='רגע…';err.textContent=form.hidden?'נכנסים…':'';
+ try{const role=pick,j=await call('login',{role,code});me={role,token:j.token};mem(me);enter()}
+ catch(x){err.textContent=x.code==='code'?(form.hidden?'הקישור כבר לא בתוקף. צריך לבקש משרון קישור חדש.':'הקוד לא נכון.'):x.code==='locked'?'יותר מדי ניסיונות. אפשר לנסות שוב בעוד עשר דקות.':'אין חיבור כרגע. כדאי לנסות שוב.'}
+ all.forEach(x=>x.disabled=false);b.textContent='כניסה'};
+form.onsubmit=e=>{e.preventDefault();signin(inp.value.trim())};
 if(me?.token)enter();else{document.body.classList.add('out');box.hidden=false}
 }
 
