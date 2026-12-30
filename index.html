@@ -63,6 +63,8 @@ body.out>header,body.out>main{display:none}#exit{background:none;border:0;text-d
 .sub h3{margin:0 0 6px;font-size:16px;font-weight:500}.sub .o{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 16px}
 .sub label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.sub input{flex:none;width:22px;height:22px;accent-color:var(--c)}
 .sub .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tm{border-top:1px solid var(--line);margin-top:8px;padding-top:10px}.tm p{margin:0 0 6px;font-weight:500}.tm .two{display:flex;flex-wrap:wrap;gap:8px}.tm .btn[aria-pressed=true]{background:var(--c);border-color:var(--c);color:light-dark(#fff,#1d1826);font-weight:500}.tm label.sb{display:block;margin-top:10px}.sub .tm input{display:block;width:100%;height:auto;min-height:44px;margin-top:4px;padding:8px 12px;font-size:16px;border:1px solid var(--off);border-radius:10px;background:var(--tile)}.tm small{display:block;margin-top:8px;font-size:14px;color:var(--soft)}
+.n small{font-size:14px;color:var(--soft)}
 .n{grid-column:1/-1;margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .sub .pn{list-style:none;margin:0 0 8px;padding:0}.sub .pn li{border-top:1px solid var(--line);padding:8px 0}.sub .pn p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.sub .pn small{font-size:14px;color:var(--soft)}.sub .pn button{background:none;border:0;padding:6px;min-height:36px;text-decoration:underline;color:var(--red)}.sub h4{margin:14px 0 4px;font-weight:500}.sub label.pl{display:block;margin-top:12px;font-weight:500}.sub .pnt{display:block;width:100%;margin-top:4px;padding:8px 12px;font-size:16px;font-weight:400;border:1px solid var(--off);border-radius:10px;background:var(--tile);height:auto}
 .sub .wm{margin:0 0 6px;font-weight:500}.sub .wi{margin:0;padding-inline-start:22px}.sub .wi li{margin-block:4px}.sub .wr{margin:8px 0 0;font-size:14px;color:var(--soft)}.s em.fl{color:var(--red);font-weight:700}
@@ -89,6 +91,9 @@ body.out>header,body.out>main{display:none}#exit{background:none;border:0;text-d
 <div id="list"></div><div style="height:48px"></div>
 </main>
 <style>
+#fd section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}#fd h3{margin:0;font-size:18px}#fd form{display:grid;gap:8px}#fd form .btn{justify-self:start}
+#fd ul{list-style:none;margin:10px 0 0;padding:0}#fd li{border-top:1px solid var(--line);padding:8px 0}#fd li p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#fd li small{font-size:14px;color:var(--soft)}#fd li button{background:none;border:0;padding:6px;min-height:36px;text-decoration:underline;color:var(--red)}
+#fd{padding-top:0}#fd .hd{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px;background:var(--bg)}#fd .hd h2{margin:0}#ferr{margin:8px 0 0;color:var(--red);font-weight:500}#ferr:empty{display:none}#fd .no{margin:10px 0 0;color:var(--soft)}
 dialog{width:min(480px,calc(100vw - 24px));border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 8px;font-size:22px}dialog label{display:block;margin-top:10px;font-weight:500}dialog label :is(input,textarea,select){display:block;width:100%;font-weight:400;margin-top:3px}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}#del{margin-inline-start:auto;color:var(--red)}
@@ -96,8 +101,10 @@ dialog h2{margin:0 0 8px;font-size:22px}dialog label{display:block;margin-top:10
 <dialog id="dlg"><form id="frm"><h2 id="dt">עריכת גן</h2>
 <label>שם הגן<input id="f-name" required></label><label>רכזת<select id="f-area"><option value="">לא נבחרה</option><option value="o">אורית</option><option value="m">מעיין</option></select></label><label>מספר ילדים<input id="f-kids" inputmode="numeric" pattern="[0-9]*"></label>
 <label>מובילה<input id="f-lead"></label><label>הצוות שאיתה (שם בכל שורה)<textarea id="f-staff" rows="3"></textarea></label>
-<label>הערה<textarea id="f-note" rows="3"></textarea></label>
 <div class="act"><button class="btn main">שמירה</button><button class="btn" type="button" id="cancel">ביטול</button><button class="btn" type="button" id="del">מחיקת הגן</button></div></form></dialog>
+<dialog id="fd"><div class="hd"><h2 id="ft"></h2><button class="btn" type="button" id="fx">סגירה</button></div><p id="ferr" role="alert"></p>
+<section id="fs-n"><h3>הערות</h3><form id="fnf"><label>הערה חדשה<textarea id="fnt" rows="3" maxlength="3000"></textarea></label><button class="btn main">הוספת הערה</button></form><ul id="fnl"></ul></section>
+<section id="fs-v"><h3>היסטוריית ביקורים</h3><form id="fvf"><label>תאריך הביקור<input type="date" id="fvd" required></label><button class="btn main">רישום ביקור</button></form><ul id="fvl"></ul></section></dialog>
 <dialog id="cd"><form id="cf"><h2 id="ct"></h2><label>פרמטר אחד בכל שורה<textarea id="c-list" rows="7"></textarea></label>
 <p>הרשימה משותפת לכל הגנים. אם מוחקים את כל השורות, הכוכב חוזר ללחיצה אחת.</p>
 <div class="act"><button class="btn main">שמירה</button><button class="btn" type="button" id="cc">ביטול</button></div></form></dialog>
@@ -127,7 +134,8 @@ const write=(op,x,then)=>{writes++;open++;const p=q.then(async()=>{let n=0;for(;
  q=p.catch(()=>{});return p.then(r=>{then?.(r);return r}).finally(()=>{open--;writes++})};
 const at=(n,id)=>(data[n]||(data[n]=[])).find(x=>x.id===id),merge=(n,id,p)=>{const o=at(n,id);if(o)o.d={...o.d,...p};else data[n].push({id,d:p})};
 const pnSet=(id,L)=>{merge('priv',id,{pn:L});emit()};
-const db={note:(id,text)=>write('note',{id,text},r=>pnSet(id,r.pn)),unnote:(id,k)=>write('unnote',{id,k},r=>pnSet(id,r.pn)),doc:()=>({onSnapshot:f=>{subs.push(['cfg',f]);if(data)f({exists:true,metadata:{fromCache:false},data:()=>data.cfg})},set:c=>write('cfg',{cfg:c},()=>{data.cfg=c;emit()})}),
+const hist=(id,r)=>{merge('ganim',id,{visit:r.visit,visitBy:r.visitBy,note:r.note,visits:r.visits,notes:r.notes});emit()};
+const db={log:(id,x)=>write('log',{id,k:Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),...x},r=>hist(id,r)),unlog:(id,k)=>write('unlog',{id,k},r=>hist(id,r)),note:(id,text)=>write('note',{id,text},r=>pnSet(id,r.pn)),unnote:(id,k)=>write('unnote',{id,k},r=>pnSet(id,r.pn)),doc:()=>({onSnapshot:f=>{subs.push(['cfg',f]);if(data)f({exists:true,metadata:{fromCache:false},data:()=>data.cfg})},set:c=>write('cfg',{cfg:c},()=>{data.cfg=c;emit()})}),
  collection:c=>{const n=c==='private'?'priv':'ganim';return{onSnapshot:f=>{subs.push([n,f]);if(data)setTimeout(()=>f(snap(data[n]||[])))},
   doc:id=>({update:p=>write('save',{id,patch:p},()=>merge(n,id,p)),
    set:p=>id?write('save',{id,patch:p},()=>merge(n,id,p)):write('add',{data:p}).then(load),
@@ -165,8 +173,10 @@ const pub=d=>{const x={...d};PRIV.forEach(k=>delete x[k]);return x},get=id=>({..
 // Inner ticks live in in1/in2. A star that was switched on before it had an inner list counts as fully ticked.
 tick=(d,n,x)=>d['in'+n]?!!d['in'+n][x.id]:!!d['s'+n],part=(d,n)=>subs(n).filter(x=>tick(d,n,x)).length,
 // The parents star follows the weekly WhatsApp score alone (out of 5, lit from 4 up). Nobody ticks it; people add written notes.
-wa4=(d,n)=>n===4,tot=(d,n)=>wa4(d,n)?5:subs(n).length,got=(d,n)=>wa4(d,n)?score(d):part(d,n),
-on=(d,n)=>wa4(d,n)?score(d)>=4:subs(n).length?got(d,n)===tot(d,n):!!d['s'+n],cnt=d=>P.filter((_,i)=>on(d,i+1)).length,any=d=>[1,2,3,5].some(n=>on(d,n)||part(d,n));
+wa4=(d,n)=>n===4,// Star 5 also counts the team: a regular team adds a point, a replacement team takes one off. Until someone chooses, it does not count.
+tm=d=>d.team==='o'?1:d.team==='s'?-1:0,
+tot=(d,n)=>wa4(d,n)?5:subs(n).length+(n===5&&tm(d)?1:0),got=(d,n)=>wa4(d,n)?score(d):n===5?Math.max(0,part(d,n)+tm(d)):part(d,n),
+on=(d,n)=>wa4(d,n)?score(d)>=4:tot(d,n)?got(d,n)===tot(d,n):!!d['s'+n],cnt=d=>P.filter((_,i)=>on(d,i+1)).length,any=d=>[1,2,3,5].some(n=>on(d,n)||part(d,n)||(n===5&&tm(d)));
 let cfgDoc=null,cfg={},shown=null,cfgN=0;
 const fixWA=o=>{const w=o&&o.wa;if(!w||Array.isArray(w.imp)||typeof w.why!=='string')return o;const L=w.why.split('\n').map(x=>x.trim()).filter(Boolean),r=L[0]||'';return{...o,wa:{...w,why:r.replace(/^⚑\s*/,''),flag:/^⚑/.test(r),imp:L.slice(1)}}};
 const say=(t,err)=>{$('say').textContent=t;$('say').className=err?'err':''};
@@ -175,19 +185,36 @@ const pref=()=>{try{localStorage.setItem('mapView',JSON.stringify([$('flt').valu
 try{const v=JSON.parse(localStorage.getItem('mapView'));if(v){$('flt').value=v[0];$('srt').value=v[1]}}catch{}
 
 function row(id){let e=rows.get(id);if(e)return e;e=document.createElement('article');e.className='g';
- e.innerHTML=`<div><h2></h2><span class="nv" hidden>טרם בוקר</span> <span class="k"></span></div><div class="who"><div class="l"></div><div class="t"></div></div><div class="st">${P.map((p,i)=>`<button class="s c${i+1}" data-s="${i+1}"><span class="f">${star}${star}</span>${p[1]}<em></em></button>`).join('')}</div><button class="btn e">עריכה</button><div class="sub" hidden></div><div class="v"><button class="btn" data-a="visit"></button><label>תאריך אחר<input type="date" data-d></label><span class="vv"></span><span class="ww"></span></div><p class="n"></p>`;
+ e.innerHTML=`<div><h2></h2><span class="nv" hidden>טרם בוקר</span> <span class="k"></span></div><div class="who"><div class="l"></div><div class="t"></div></div><div class="st">${P.map((p,i)=>`<button class="s c${i+1}" data-s="${i+1}"><span class="f">${star}${star}</span>${p[1]}<em></em></button>`).join('')}</div><button class="btn e">עריכה</button><div class="sub" hidden></div><div class="v"><button class="btn" data-a="visit"></button><button class="btn" data-a="fv"></button><button class="btn" data-a="fn"></button><span class="vv"></span><span class="ww"></span></div><p class="n"></p>`;
  e.onclick=v=>{const b=v.target.closest('button');if(!b)return;const n=+b.dataset.s;
-  if(n&&(subs(n).length||wa4(get(id),n))){const was=shown;shown=was&&was[0]===id&&was[1]===n?null:[id,n];if(was&&docs.has(was[0]))paint(was[0]);paint(id)}
+  if(n&&(subs(n).length||n>3)){const was=shown;shown=was&&was[0]===id&&was[1]===n?null:[id,n];if(was&&docs.has(was[0]))paint(was[0]);paint(id)}
   else if(n)save(id,{['s'+n]:!get(id)['s'+n]});
   else if(b.dataset.a==='all')setTicks(id,shown[1],()=>part(get(id),shown[1])<subs(shown[1]).length);
   else if(b.dataset.a==='cfg')openCfg(shown[1]);
-  else if(b.dataset.a==='visit'){const d=get(id),t=iso();save(id,d.visit===t?{visit:d.pvisit||null,visitBy:d.pvisitBy||''}:{visit:t,visitBy:me(),pvisit:d.visit||null,pvisitBy:d.visitBy||''})}
+  else if(b.dataset.a==='visit'){const m=mine(get(id));logGo(id,m?()=>ndb.unlog(id,m.k):()=>ndb.log(id,{kind:'v',date:iso()}))}
+  else if(b.dataset.a==='fv'||b.dataset.a==='fn')folder(id,b.dataset.a[1]);
+  else if(b.dataset.a==='to'||b.dataset.a==='ts'){const t=b.dataset.a[1];save(id,{team:get(id).team===t?'':t});if(get(id).team==='s')e.querySelector('[data-sb]').focus()}
   else if(b.dataset.a==='pn'){const T=e.querySelector('.pnt'),t=T.value.trim();if(!t)return T.focus();b.disabled=true;ndb.note(id,t).then(()=>{T.value='';paint(id)}).catch(()=>say('ההערה לא נשמרה. כדאי לנסות שוב.',1)).finally(()=>b.disabled=false)}
   else if(b.dataset.a==='pnx'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחיצה נוספת מוחקת';return}b.disabled=true;ndb.unnote(id,b.dataset.k).then(()=>paint(id)).catch(()=>{b.disabled=false;say('ההערה לא נמחקה. כדאי לנסות שוב.',1)})}
   else if(b.dataset.a==='x'){shown=null;paint(id)}else open(id)};
- e.onchange=v=>{if('d' in v.target.dataset){const t=v.target.value;if(isD(t)&&t<=iso()&&t>'2026-08-31')save(id,{visit:t,visitBy:me(),pvisit:get(id).visit||null,pvisitBy:get(id).visitBy||''});return}const x=v.target.dataset.x;if(x)setTicks(id,shown[1],(s,d)=>s.id===x?v.target.checked:tick(d,shown[1],s))};
+ e.onchange=v=>{if('sb' in v.target.dataset){save(id,{sub:v.target.value.trim()});return}const x=v.target.dataset.x;if(x)setTicks(id,shown[1],(s,d)=>s.id===x?v.target.checked:tick(d,shown[1],s))};
  rows.set(id,e);return e}
-const me=()=>owner?'שרון':NAME[view]||'';
+const me=()=>owner?'שרון':NAME[view]||'',busy=new Set,dmy=x=>String(x||'').replace(/^(\d{4})-(\d\d)-(\d\d) ?(.*)$/,(_,y,m,d,t)=>`${d}.${m}.${y}`+(t?', '+t:''));
+const mine=d=>(d.visits||[]).find(x=>x.d===iso()&&x.by===me());
+// Visits and notes are written to a dated log on the server, which answers with the updated history.
+async function logGo(id,f){if(busy.has(id))return false;busy.add(id);if(docs.has(id))paint(id);let ok=true;try{await f()}catch{ok=false;say('הרישום לא נשמר. כדאי לבדוק חיבור ולנסות שוב.',1);if($('fd').open)$('ferr').textContent='הרישום לא נשמר. כדאי לבדוק חיבור ולנסות שוב.'}
+ busy.delete(id);if(docs.has(id))paint(id);totals();return ok}
+let fid=null;
+function folder(id,what){if(fid!==id)$('fnt').value='';fid=id;$('ferr').textContent='';$('fvd').max=iso();$('fvd').min='2026-09-01';$('fvd').value=iso();$('fd').querySelector(what==='v'?'#fs-n':'#fs-v').before($(what==='v'?'fs-v':'fs-n'));$('fnl').dataset.k=$('fvl').dataset.k='';fill();$('fd').showModal();$('fd').scrollTop=0;if(what==='n')$('fnt').focus()}
+function fill(){if(!fid||!docs.has(fid))return;const d=get(fid);$('ft').textContent='תיק גן: '+(d.name||'');const w=busy.has(fid);$('fd').querySelectorAll('form .btn').forEach(b=>b.disabled=w);
+ const list=(ul,L,none,f)=>{const k=JSON.stringify(L)+w;if(ul.dataset.k===k)return;ul.dataset.k=k;
+  ul.replaceChildren(...L.map(x=>{const li=document.createElement('li'),m=document.createElement('small');f(li,m,x);if(owner||!x.by||x.by===me()){const y=document.createElement('button');y.textContent='מחיקה';y.disabled=w;y.onclick=()=>{if(!y.dataset.sure){y.dataset.sure=1;y.textContent='בטוח? לחיצה נוספת מוחקת';return}$('ferr').textContent='';const id=fid;logGo(id,()=>ndb.unlog(id,x.k))};m.append(' ',y)}return li}));
+  if(!L.length){const li=document.createElement('li');li.className='no';li.textContent=none;ul.append(li)}};
+ list($('fnl'),d.notes||[],'עוד אין הערות',(li,m,x)=>{const p=document.createElement('p');p.textContent=x.t;m.textContent=[x.by,dmy(x.at)].filter(Boolean).join(', ');li.append(p,m)});
+ list($('fvl'),d.visits||[],'עוד לא נרשם ביקור',(li,m,x)=>{const p=document.createElement('p');p.textContent=dmy(x.d);m.textContent=[x.by,agoT(ago(x.d))].filter(Boolean).join(', ');li.append(p,m)})}
+$('fx').onclick=()=>$('fd').close();
+$('fnf').onsubmit=async e=>{e.preventDefault();const id=fid,t=$('fnt').value.trim();if(!t)return $('fnt').focus();$('ferr').textContent='';if(await logGo(id,()=>ndb.log(id,{kind:'n',text:t}))&&fid===id&&$('fnt').value.trim()===t)$('fnt').value=''};
+$('fvf').onsubmit=e=>{e.preventDefault();const id=fid,t=$('fvd').value;$('ferr').textContent='';if(!isD(t)||t>iso()||t<'2026-09-01')return void($('ferr').textContent='צריך לבחור תאריך מתחילת השנה ועד היום.');if((get(id).visits||[]).some(x=>x.d===t&&x.by===me()))return void($('ferr').textContent='הביקור בתאריך הזה כבר רשום.');logGo(id,()=>ndb.log(id,{kind:'v',date:t}))};
 function setTicks(id,n,f){const d=get(id),m={};subs(n).forEach(s=>m[s.id]=!!f(s,d));save(id,{['in'+n]:m,['s'+n]:Object.values(m).every(Boolean)})}
 function panel(id,e,d){const b=e.querySelector('.sub'),n=shown&&shown[0]===id?shown[1]:0;
  // Parents star with a WhatsApp score: shows the impressions from the parents group, read only.
@@ -200,24 +227,26 @@ function panel(id,e,d){const b=e.querySelector('.sub'),n=shown&&shown[0]===id?sh
   if(ul.dataset.k!==nk){ul.dataset.k=nk;ul.replaceChildren(...N.slice().reverse().map(x=>{const li=document.createElement('li'),m=document.createElement('small'),p=document.createElement('p');p.textContent=x.t;m.textContent=`${x.by}, ${String(x.d||'').split('-').reverse().join('.')}`;li.append(p,m);
    if(owner||x.by===NAME[view]){const y=document.createElement('button');y.dataset.a='pnx';y.dataset.k=x.k;y.textContent='מחיקה';m.append(' ',y)}return li}))}
   return}
- const L=n?subs(n):[];b.hidden=!L.length;if(!L.length){b.dataset.k='';return}
+ const L=n?subs(n):[];b.hidden=!L.length&&n!==5;if(b.hidden){b.dataset.k='';return}
  const k=n+JSON.stringify(L);
  if(b.dataset.k!==k){b.dataset.k=k;b.className='sub c'+n;b.innerHTML='<h3></h3><div class="o"></div><div class="a"><button class="btn" data-a="all"></button><button class="btn" data-a="cfg">עריכת הרשימה</button><button class="btn" data-a="x">סגירה</button></div>';
+  if(n===5){const T=document.createElement('div');T.className='tm';T.innerHTML='<p>איזה צוות עובד בצהרון?</p><div class="two"><button class="btn" data-a="to">צוות אורגני</button><button class="btn" data-a="ts">צוות מחליף</button></div><label class="sb">שמות הצוות המחליף<input data-sb maxlength="300" autocomplete="off"></label><small>צוות אורגני מוסיף נקודה לציון, צוות מחליף מוריד נקודה.</small>';b.querySelector('.o').after(T)}
   b.querySelector('h3').textContent=P[n-1][0];b.querySelector('.o').append(...L.map(x=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.dataset.x=x.id;l.append(i,x.t);return l}))}
- b.querySelectorAll('input').forEach((i,j)=>i.checked=tick(d,n,L[j]));b.querySelector('[data-a=all]').textContent=part(d,n)<L.length?'סימון הכול':'ניקוי הכול'}
+ if(n===5){const i=b.querySelector('[data-sb]');b.querySelector('[data-a=to]').setAttribute('aria-pressed',d.team==='o');b.querySelector('[data-a=ts]').setAttribute('aria-pressed',d.team==='s');b.querySelector('.sb').hidden=d.team!=='s';if(document.activeElement!==i)i.value=d.sub||''}
+ b.querySelector('[data-a=all]').hidden=!L.length;b.querySelectorAll('[data-x]').forEach((i,j)=>i.checked=tick(d,n,L[j]));b.querySelector('[data-a=all]').textContent=part(d,n)<L.length?'סימון הכול':'ניקוי הכול'}
 function openCfg(n,t){cfgN=n;$('ct').textContent=P[n-1][0];$('c-list').value=t??subs(n).map(x=>x.t).join('\n');$('cd').showModal()}
 function paint(id){const d=get(id),e=row(id),q=s=>e.querySelector(s);
  q('h2').textContent=d.name||'';q('.nv').hidden=isD(d.visit);q('.k').textContent=d.kids?d.kids+' ילדים':'';q('.l').textContent=d.lead||'אין מובילה';q('.t').textContent=(d.staff||[]).join(', ');
- q('.n').textContent=d.note||'';q('.n').hidden=!d.note;
- e.querySelectorAll('.s').forEach((b,i)=>{const n=i+1,t=n===4?(score(d)?5:0):subs(n).length&&tot(d,n),c=got(d,n);if(n===4)b.title=score(d)?`ציון קבוצת ההורים: ${score(d)} מתוך 5`+(isD(d.wa?.last)?`, הודעה אחרונה ${agoT(ago(d.wa.last))}`:'')+(d.wa?.why?`. ${d.wa.why}`:''):'';b.setAttribute('aria-pressed',on(d,n));
-  if(t||n===4)b.setAttribute('aria-expanded',!!shown&&shown[0]===id&&shown[1]===n);else b.removeAttribute('aria-expanded');
-  b.querySelector('svg+svg').style.clipPath=`inset(${100-(t?c/t:on(d,n)?1:0)*100}% 0 0 0)`;{const fl=n===4&&!!d.wa?.flag,np=n===4&&Array.isArray(d.pn)?d.pn.length:0,em=b.querySelector('em');em.textContent=(t?`${c} מתוך ${t}`+(fl?' ⚑':''):n===4?'אין ציון':'')+(np?np===1?', הערה':`, ${np} הערות`:'');em.classList.toggle('fl',fl)}
+ {const N=d.notes||[],x=N[0];q('.n').textContent=x?x.t+' ':'';q('.n').hidden=!x;if(x){const m=document.createElement('small');m.textContent=`(${[x.by,dmy(x.at)].filter(Boolean).join(', ')})`;q('.n').append(m)}q('[data-a=fn]').textContent=N.length?`הערות (${N.length})`:'הוספת הערה'}
+ e.querySelectorAll('.s').forEach((b,i)=>{const n=i+1,t=n===4?(score(d)?5:0):tot(d,n),c=got(d,n);if(n===4)b.title=score(d)?`ציון קבוצת ההורים: ${score(d)} מתוך 5`+(isD(d.wa?.last)?`, הודעה אחרונה ${agoT(ago(d.wa.last))}`:'')+(d.wa?.why?`. ${d.wa.why}`:''):'';b.setAttribute('aria-pressed',on(d,n));
+  if(t||n>3)b.setAttribute('aria-expanded',!!shown&&shown[0]===id&&shown[1]===n);else b.removeAttribute('aria-expanded');
+  b.querySelector('svg+svg').style.clipPath=`inset(${100-(t?c/t:on(d,n)?1:0)*100}% 0 0 0)`;{const fl=n===4&&!!d.wa?.flag,np=n===4&&Array.isArray(d.pn)?d.pn.length:0,em=b.querySelector('em');em.textContent=(t?`${c} מתוך ${t}`+(fl?' ⚑':''):n===4?'אין ציון':'')+(np?np===1?', הערה':`, ${np} הערות`:'')+(n===5&&d.team==='s'?', מחליף':'');em.classList.toggle('fl',fl)}
   b.setAttribute('aria-label',P[i][0]+(t?`, ${c} מתוך ${t}`:'')+', '+(d.lead||d.name))});
- const today=d.visit===iso(),vb=q('[data-a=visit]'),di=q('[data-d]'),vv=q('.vv'),ww=q('.ww'),sc=score(d);
- e.classList.toggle('late',vLate(d));vb.setAttribute('aria-pressed',today);vb.textContent=today?'ביקור נרשם להיום. ביטול':'הייתי כאן היום';di.max=iso();if(document.activeElement!==di)di.value=isD(d.visit)?d.visit:'';
+ const today=!!mine(d),w=busy.has(id),nv=(d.visits||[]).length,vb=q('[data-a=visit]'),vv=q('.vv'),ww=q('.ww'),sc=score(d);
+ e.classList.toggle('late',vLate(d));vb.setAttribute('aria-pressed',today);vb.disabled=w;q('[data-a=fv]').textContent=nv?`ביקורים (${nv})`:'תאריך אחר';vb.textContent=w?'שומר…':today?'ביקור נרשם להיום. ביטול':'הייתי כאן היום';
  vv.textContent=(isD(d.visit)?`ביקור אחרון ${agoT(ago(d.visit))}${d.visitBy?' ('+d.visitBy+')':''}`:'עוד לא נרשם ביקור')+(vLate(d)?'. צריך ביקור':'');vv.className='vv'+(vLate(d)?' hot':'');
  ww.hidden=true;
- q('.e').textContent=owner?'עריכה':'הערה';panel(id,e,d)}
+ q('.e').hidden=!owner;panel(id,e,d);if(fid===id&&$('fd').open)fill()}
 function totals(){const a=all().map(get),n=a.length,l=a.filter(d=>vLate(d)||wLate(d)).length;
  $('sum').textContent=n?`${a.filter(any).length} מתוך ${n} מובילות כבר סומנו`:'';
  $('late').hidden=!l&&!onlyLate;$('late').setAttribute('aria-pressed',onlyLate);$('late').textContent=onlyLate?'הצגת כל הצהרונים':`${l===1?'צהרון אחד מהבהב':l+' צהרונים מהבהבים'}: שלושה שבועות בלי ביקור או בלי הודעה בקבוצה. לחיצה מציגה אותם`;
@@ -237,7 +266,7 @@ $('late').onclick=()=>{onlyLate=!onlyLate;onlyNew=false;arrange()};
 $('nov').onclick=()=>{onlyNew=!onlyNew;onlyLate=false;arrange()};
 // The list is re-filtered only when a control or the set of kindergartens changes, so a row never jumps away under the finger.
 function arrange(){if(!mode())return;const q=$('q').value.trim(),f=onlyLate?'late':onlyNew?'new':$('flt').value,s=view?'urg':$('srt').value;
- ids=all().filter(id=>{const d=get(id),c=cnt(d);return(!q||[d.name,d.lead,...(d.staff||[])].join(' ').includes(q))&&(!f||(f==='none'?!any(d):f==='all'?c===P.filter((_,i)=>sees(i+1)).length:f==='late'?vLate(d)||wLate(d):f==='new'?!isD(d.visit):!!d.note))&&(!miss||!on(d,miss))});
+ ids=all().filter(id=>{const d=get(id),c=cnt(d);return(!q||[d.name,d.lead,...(d.staff||[])].join(' ').includes(q))&&(!f||(f==='none'?!any(d):f==='all'?c===P.filter((_,i)=>sees(i+1)).length:f==='late'?vLate(d)||wLate(d):f==='new'?!isD(d.visit):!!(d.notes||[]).length))&&(!miss||!on(d,miss))});
  const by=(a,b)=>(a.order||0)-(b.order||0);
  ids.sort((x,y)=>{const a=get(x),b=get(y);return s==='urg'?(vLate(b)-vLate(a))||(isD(a.visit)-isD(b.visit))||vAge(b)-vAge(a)||(score(a)||9)-(score(b)||9)||cnt(a)-cnt(b)||by(a,b):s==='name'?String(a.name).localeCompare(b.name,'he'):s==='low'?cnt(a)-cnt(b)||by(a,b):s==='high'?cnt(b)-cnt(a)||by(a,b):by(a,b)});
  ids.forEach(paint);$('list').replaceChildren(...ids.map(row));totals();
@@ -252,12 +281,11 @@ async function flush(id){fly[id]=pend[id];delete pend[id];
  try{if(Object.keys(a).length){await col.doc(id).update(a);docs.set(id,{...docs.get(id),...a})}
   if(Object.keys(b).length){const n={...priv.get(id),...b};if(priv.has(id))await pcol.doc(id).update(b);else await pcol.doc(id).set(n);priv.set(id,n)}}catch(e){delete pend[id];say('הסימון האחרון לא נשמר. כדאי לבדוק חיבור ולנסות שוב.',1)}
  delete fly[id];if(docs.has(id))paint(id);totals();if(pend[id])flush(id)}
-const F=['name','area','kids','lead','staff','note'];
-function open(id,vals){edit=id;armed=false;const d=id?get(id):{};$('dt').textContent=id?'עריכת גן':'הוספת גן';$('del').hidden=!id||!owner;$('frm').querySelectorAll('label').forEach(l=>l.hidden=!owner&&!l.querySelector('#f-note'));if(!owner)$('dt').textContent='הערה על '+(d.name||'');$('del').textContent='מחיקת הגן';
+const F=['name','area','kids','lead','staff'];
+function open(id,vals){edit=id;armed=false;const d=id?get(id):{};$('dt').textContent=id?'עריכת גן':'הוספת גן';$('del').hidden=!id||!owner;$('del').textContent='מחיקת הגן';
  F.forEach(k=>$('f-'+k).value=vals?vals[k]:k==='staff'?(d.staff||[]).join('\n'):d[k]??'');$('dlg').showModal()}
 $('frm').onsubmit=async e=>{e.preventDefault();const v=k=>$('f-'+k).value.trim();if(!v('name'))return;
- if(!owner){if(edit)save(edit,{note:v('note')});$('dlg').close();return}
- const d={name:v('name'),area:$('f-area').value,kids:parseInt(v('kids'))||null,lead:v('lead'),staff:v('staff').split('\n').map(x=>x.trim()).filter(Boolean),note:v('note')};
+ const d={name:v('name'),area:$('f-area').value,kids:parseInt(v('kids'))||null,lead:v('lead'),staff:v('staff').split('\n').map(x=>x.trim()).filter(Boolean)};
  if(edit){save(edit,d);$('dlg').close();return}
  if(!ready||!col)return;$('dlg').close();
  try{await col.doc().set({...d,order:Math.max(0,...[...docs.values()].map(x=>x.order||0))+1,s1:false,s2:false,s5:false})}catch{say('הגן לא נוסף. כדאי לנסות שוב.',1)}};
@@ -271,7 +299,7 @@ $('del').onclick=async()=>{if(!armed){armed=true;$('del').textContent='בטוח?
 $('q').oninput=arrange;$('flt').onchange=$('srt').onchange=()=>{pref();arrange()};
 P.forEach((_,i)=>$('p'+(i+1)).onclick=()=>{miss=miss===i+1?0:i+1;arrange()});
 $('csv').onclick=async()=>{const c=x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
- const t=[['גן','רכזת','ביקור אחרון','ציון קבוצת הורים','הודעה אחרונה בקבוצה','ילדים','מובילה','צוות',...P.map(p=>p[0]),...[1,2,3,4,5].flatMap(n=>subs(n).map(x=>P[n-1][1]+': '+x.t)),'סה"כ כוכבים','הערה','הערות על הקשר עם ההורים'],...[...docs.keys()].map(get).sort((a,b)=>a.order-b.order).map(d=>[d.name,NAME[d.area]||'',d.visit||'',score(d)||'',d.wa?.last||'',d.kids,d.lead,(d.staff||[]).join(', '),...P.map((_,i)=>on(d,i+1)?'★':got(d,i+1)?`${got(d,i+1)} מתוך ${tot(d,i+1)}`:''),...[1,2,3,4,5].flatMap(n=>subs(n).map(x=>tick(d,n,x)?'✓':'')),cnt(d),d.note,(d.pn||[]).map(x=>`${x.by} ${x.d}: ${x.t}`).join(' | ')])];
+ const t=[['גן','רכזת','ביקור אחרון','ציון קבוצת הורים','הודעה אחרונה בקבוצה','ילדים','מובילה','צוות',...P.map(p=>p[0]),...[1,2,3,4,5].flatMap(n=>subs(n).map(x=>P[n-1][1]+': '+x.t)),'סוג הצוות','שמות הצוות המחליף','סה"כ כוכבים','כל הביקורים','הערות','הערות על הקשר עם ההורים'],...[...docs.keys()].map(get).sort((a,b)=>a.order-b.order).map(d=>[d.name,NAME[d.area]||'',d.visit||'',score(d)||'',d.wa?.last||'',d.kids,d.lead,(d.staff||[]).join(', '),...P.map((_,i)=>on(d,i+1)?'★':got(d,i+1)?`${got(d,i+1)} מתוך ${tot(d,i+1)}`:''),...[1,2,3,4,5].flatMap(n=>subs(n).map(x=>tick(d,n,x)?'✓':'')),d.team==='o'?'אורגני':d.team==='s'?'מחליף':'',d.team==='s'?d.sub||'':'',cnt(d),(d.visits||[]).map(x=>`${dmy(x.d)} ${x.by}`).join(' | '),(d.notes||[]).map(x=>`${x.by} ${dmy(x.at)}: ${x.t}`).join(' | '),(d.pn||[]).map(x=>`${x.by} ${x.d}: ${x.t}`).join(' | ')])];
  try{await dl.save({filename:'מיפוי צוותים.csv',data:new Blob(['\ufeff'+t.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'})})}catch{}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('q').value,miss,shown,cd:$('cd').open?[cfgN,$('c-list').value]:null,dlg:$('dlg').open?{id:edit,v:Object.fromEntries(F.map(k=>[k,$('f-'+k).value]))}:null}));
 let back=null;const boot=d=>{if(d?.q)$('q').value=d.q;miss=d?.miss||0;shown=d?.shown||null;if(d?.cd)openCfg(...d.cd);back=d?.dlg||null;totals();start()};
